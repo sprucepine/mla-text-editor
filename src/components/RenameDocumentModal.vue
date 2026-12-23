@@ -77,38 +77,7 @@ function saveDialog() {
 </script>
 
 <template>
-  <ModalView :title="props.initialTitle" @close="closeDialog">
     <!-- Switch to another document -->
-<div class="mt-4">
-  <h4 class="text-sm font-semibold mb-2">Switch document</h4>
-
-  <div class="flex flex-col gap-2 max-h-48 overflow-y-auto">
-    <button
-      v-for="doc in documentList"
-      :key="doc.id"
-      type="button"
-      class="btn btn-sm justify-between"
-      :class="doc.id === documentStore.activeDocumentId ? 'btn-primary' : 'btn-ghost'"
-      @click="switchToDocument(doc.id)"
-    >
-    <Label  :text="doc.fileTitle || doc.title || 'Untitled Document'" :icon="doc.fileIcon || 'mdi-file-document-outline'" />
-    </button>
-  </div>
-
-  <div class="mt-3 flex gap-2">
-    <button class="btn btn-sm btn-outline" type="button" @click="makeNewDocument">
-      New
-    </button>
-    <button
-      v-if="documentStore.activeDocumentId"
-      class="btn btn-sm btn-error btn-outline"
-      type="button"
-      @click="removeDocument(documentStore.activeDocumentId)"
-    >
-      Delete Current
-    </button>
-  </div>
-</div>
     <h3 class="text-lg font-semibold">Change file title</h3>
     <p class="mt-2 text-sm text-base-content/70">
       This title appears in the document header and app shell.
@@ -116,22 +85,22 @@ function saveDialog() {
 
     <label class="floating-label mt-4">
       <span class="label-text">File title</span>
-      <input
+      <UInput
         v-model="draftTitle"
         type="text"
         placeholder="Untitled Document"
-        class="input input-bordered w-full"
+        class="w-full"
         @keydown.enter.prevent="saveDialog"
       />
     </label>
 
     <label class="floating-label mt-4">
       <span class="label-text">File icon identifier</span>
-      <input
+      <UInput
         v-model="draftIcon"
         type="text"
         placeholder="lucide:file-text"
-        class="input input-bordered w-full"
+        class="w-full"
         @keydown.enter.prevent="saveDialog"
       />
     </label>
@@ -162,10 +131,8 @@ function saveDialog() {
     </div>
 
     <div class="modal-action">
-      <button class="btn btn-ghost" type="button" @click="closeDialog">Cancel</button>
-      <button class="btn btn-primary" type="button" @click="saveDialog">Save</button>
+      <UButton @click="saveDialog">Save</UButton>
     </div>
-  </ModalView>
 </template>
 
 <style scoped></style>
