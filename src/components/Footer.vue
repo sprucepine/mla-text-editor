@@ -7,7 +7,7 @@ import versionData from '../../package.json'
   >
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
       <div class="flex items-center gap-2">
-        <span class="font-medium text-foreground">MLA Text Editor</span>
+        <span class="font-medium text-foreground">Double-Spaced Editor</span>
         <span>•</span>
         <span
           class="rounded-full bg-base-200 px-2 py-0.5 text-[10px] font-mono font-medium tracking-wide"
@@ -16,7 +16,7 @@ import versionData from '../../package.json'
         </span>
       </div>
       <span class="text-xs"
-        >MLA Text Editor is currently in active development. Make sure to back up your work
+        >Double-Spaced Editor is currently in active development. Make sure to back up your work
         regularly.</span
       >
       <nav class="flex items-center gap-4 sm:gap-6">
