@@ -131,7 +131,7 @@ function exportDocumentAsPdf() {
         icon="mdi-file-pdf-box"
         label="Export to PDF"
         @click="exportDocumentAsPdf"
-        title="Export MLA as PDF"
+        :title="`Export ${documentStore.activeDocument?.citationFormat || 'MLA'} as PDF`"
       />
     </template>
   </UHeader>
