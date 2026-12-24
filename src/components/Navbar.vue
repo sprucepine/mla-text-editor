@@ -74,8 +74,7 @@ function exportDocumentAsPdf() {
       <UTooltip text="Edit Document Details" :content="{ side: 'bottom' }" arrow>
         <span class="ml-4 inline-flex">
           <UModal
-            :is-open="isRenameModalOpen"
-            @close="closeRenameModal"
+            v-model:open="isRenameModalOpen"
             title="Edit Document Details"
           >
             <UButton variant="ghost" size="sm" color="neutral">
