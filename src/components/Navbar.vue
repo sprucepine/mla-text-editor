@@ -59,7 +59,7 @@ function exportDocumentAsPdf() {
 </script>
 
 <template>
-  <UHeader title="MLA Text Editor" toggle-side="right">
+  <UHeader title="Double-Spaced Editor" toggle-side="right">
     <template #toggle>
       <UDashboardSidebarToggle
         class="lg:hidden"
@@ -70,7 +70,7 @@ function exportDocumentAsPdf() {
       />
     </template>
     <template #title>
-      <span>MLA Text Editor</span>
+      <span>Double-Spaced Editor</span>
       <UTooltip text="Edit Document Details" :content="{ side: 'bottom' }" arrow>
         <span class="ml-4 inline-flex">
           <UModal
@@ -131,7 +131,7 @@ function exportDocumentAsPdf() {
         icon="mdi-file-pdf-box"
         label="Export to PDF"
         @click="exportDocumentAsPdf"
-        title="Export MLA as PDF"
+        :title="`Export ${documentStore.activeDocument?.citationFormat || 'MLA'} as PDF`"
       />
     </template>
   </UHeader>

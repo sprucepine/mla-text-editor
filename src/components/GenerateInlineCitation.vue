@@ -2,12 +2,16 @@
 import { computed, ref } from 'vue'
 import { useDocumentStore } from '@/stores/documentStore'
 import {
+  buildApaCitation,
+  buildApaInlineCitation,
   buildMlaCitation,
   buildMlaInlineCitation,
+  getRequiredApaFields,
   getRequiredMlaFields,
 } from '@/utils/mlaCitationGenerator'
-import { CitationType } from '@/types/types'
+import { CitationFormat, CitationType } from '@/types/types'
 import type { Citation } from '@/types/types'
+import type { CitationFieldDefinition } from '@/utils/mlaCitationGenerator'
 
 const props = defineProps<{
   projectLabel: string
@@ -42,7 +46,9 @@ const citationFields = computed(() => {
     return []
   }
 
-  return getRequiredMlaFields(selectedCitation.value.type)
+  return documentStore.activeDocument?.citationFormat === CitationFormat.APA
+    ? getRequiredApaFields(selectedCitation.value.type)
+    : getRequiredMlaFields(selectedCitation.value.type)
 })
 
 const generatedCitationText = computed(() => {
@@ -50,7 +56,9 @@ const generatedCitationText = computed(() => {
     return ''
   }
 
-  return buildMlaCitation(selectedCitation.value)
+  return documentStore.activeDocument?.citationFormat === CitationFormat.APA
+    ? buildApaCitation(selectedCitation.value)
+    : buildMlaCitation(selectedCitation.value)
 })
 
 const generatedInlineCitationText = computed(() => {
@@ -58,7 +66,9 @@ const generatedInlineCitationText = computed(() => {
     return ''
   }
 
-  return buildMlaInlineCitation(selectedCitation.value)
+  return documentStore.activeDocument?.citationFormat === CitationFormat.APA
+    ? buildApaInlineCitation(selectedCitation.value)
+    : buildMlaInlineCitation(selectedCitation.value)
 })
 
 function openCitationDetails(citation: Citation | null = null) {
@@ -73,7 +83,7 @@ function openCitationDetails(citation: Citation | null = null) {
 }
 
 function updateCitationField(
-  key: 'author' | 'title' | 'year' | 'publisher' | 'containerTitle' | 'url' | 'pageNumber',
+  key: CitationFieldDefinition['key'],
   value: string,
 ) {
   if (!selectedCitation.value) {
@@ -181,11 +191,14 @@ async function copyGeneratedInlineCitation() {
       </div>
 
       <UCard class="w-full h-full bg-base-100">
-        <p class="text-sm font-semibold">Regular citation (Works Cited)</p>
+        <p class="text-sm font-semibold">
+          Regular citation
+          {{ documentStore.activeDocument?.citationFormat === CitationFormat.APA ? '(References)' : '(Works Cited)' }}
+        </p>
         <p class="mt-2 text-sm text-base-content/70">
           {{
             generatedCitationText ||
-            'Fill in the required fields to generate a copy-ready MLA citation.'
+            `Fill in the required fields to generate a copy-ready ${documentStore.activeDocument?.citationFormat || 'MLA'} citation.`
           }}
         </p>
         <UButton
@@ -241,10 +254,19 @@ async function copyGeneratedInlineCitation() {
       class="mt-4"
     >
       <p class="py-2 text-sm text-base-content/70">
-        {{ buildMlaCitation(block) || 'No MLA citation generated yet.' }}
+        {{
+          (documentStore.activeDocument?.citationFormat === CitationFormat.APA
+            ? buildApaCitation(block)
+            : buildMlaCitation(block)) || 'No citation generated yet.'
+        }}
       </p>
       <p class="pb-2 text-sm text-base-content/70">
-        Inline: {{ buildMlaInlineCitation(block) || 'No inline citation generated yet.' }}
+        Inline:
+        {{
+          (documentStore.activeDocument?.citationFormat === CitationFormat.APA
+            ? buildApaInlineCitation(block)
+            : buildMlaInlineCitation(block)) || 'No inline citation generated yet.'
+        }}
       </p>
       <UFieldGroup class="mt-2">
         <UButton

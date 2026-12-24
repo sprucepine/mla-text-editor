@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useDocumentStore } from '@/stores/documentStore'
 import { onMounted } from 'vue'
+import { ApaPaperType, CitationFormat } from '@/types/types'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import BlockEditor from '@/components/BlockEditor.vue' // Imported your separate editor
 import Footer from '@/components/Footer.vue' // Import Footer component
@@ -57,7 +58,84 @@ onMounted(() => {
           </h1>
         </div>
         <template v-if="documentStore.activeDocument">
-          <UCard v-if="documentStore.activeDocument" title="Header Information">
+          <UCard title="Citation Format">
+            <p class="pb-4">
+              Choose the paper format. APA and MLA use different headings, title pages, in-text
+              citations, and reference formatting.
+            </p>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="floating-label">
+                <span class="label-text">Citation format</span>
+                <USelect
+                  v-model="documentStore.activeDocument.citationFormat"
+                  :items="Object.values(CitationFormat)"
+                  class="w-full"
+                />
+              </label>
+              <label v-if="documentStore.activeDocument.citationFormat === CitationFormat.APA" class="floating-label">
+                <span class="label-text">APA paper type</span>
+                <USelect
+                  v-model="documentStore.activeDocument.apaPaperType"
+                  :items="Object.values(ApaPaperType)"
+                  class="w-full"
+                />
+              </label>
+            </div>
+          </UCard>
+
+          <UCard
+            v-if="documentStore.activeDocument.citationFormat === CitationFormat.APA"
+            title="APA Title Page Information"
+          >
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="floating-label">
+                <span class="label-text">Paper title</span>
+                <UInput v-model="documentStore.activeDocument.title" class="w-full" />
+              </label>
+              <label class="floating-label">
+                <span class="label-text">Author name</span>
+                <UInput v-model="documentStore.activeDocument.name" class="w-full" />
+              </label>
+              <label class="floating-label">
+                <span class="label-text">Institution or affiliation</span>
+                <UInput v-model="documentStore.activeDocument.affiliation" class="w-full" />
+              </label>
+              <template v-if="documentStore.activeDocument.apaPaperType === ApaPaperType.Student">
+                <label class="floating-label">
+                  <span class="label-text">Course number</span>
+                  <UInput v-model="documentStore.activeDocument.courseNumber" class="w-full" />
+                </label>
+                <label class="floating-label">
+                  <span class="label-text">Course name</span>
+                  <UInput v-model="documentStore.activeDocument.courseName" class="w-full" />
+                </label>
+                <label class="floating-label">
+                  <span class="label-text">Instructor</span>
+                  <UInput v-model="documentStore.activeDocument.instructor" class="w-full" />
+                </label>
+              </template>
+              <label class="floating-label">
+                <span class="label-text">Due date</span>
+                <UInput v-model="documentStore.activeDocument.dueDate" type="date" class="w-full" />
+              </label>
+              <label class="floating-label">
+                <span class="label-text">Running head</span>
+                <UInput v-model="documentStore.activeDocument.runningHead" class="w-full" />
+              </label>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-6">
+              <label class="flex items-center gap-2 text-sm">
+                <input v-model="documentStore.activeDocument.includeRunningHead" type="checkbox" />
+                Include running head
+              </label>
+              <label class="flex items-center gap-2 text-sm">
+                <input v-model="documentStore.activeDocument.includePageNumber" type="checkbox" />
+                Include page numbers
+              </label>
+            </div>
+          </UCard>
+
+          <UCard v-if="documentStore.activeDocument.citationFormat === CitationFormat.MLA" title="Header Information">
             <div class="flex flex-col gap-6 md:flex-row md:items-start">
               <div class="min-w-0 flex-1">
                 <p class="pb-4">
@@ -87,7 +165,7 @@ onMounted(() => {
             </div>
           </UCard>
 
-          <UCard v-if="documentStore.activeDocument" title="Heading Information">
+          <UCard v-if="documentStore.activeDocument.citationFormat === CitationFormat.MLA" title="Heading Information">
             <p class="pb-4">
               The heading in MLA format is displayed on the first page of your paper.
             </p>

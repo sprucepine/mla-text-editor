@@ -1,6 +1,6 @@
 import { ref, computed, toRaw, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { CitationType, DocumentType, SaveState } from '@/types/types'
+import { ApaPaperType, CitationFormat, CitationType, DocumentType, SaveState } from '@/types/types'
 import type { DocumentItem, Citation } from '@/types/types'
 import { get, set } from 'idb-keyval'
 
@@ -22,7 +22,19 @@ export const useDocumentStore = defineStore('document', () => {
     try {
       const storedState = await get<StoredDocumentState>(STORAGE_KEY)
       if (storedState) {
-        documents.value = storedState.documents || {}
+        const storedDocuments = storedState.documents || {}
+        for (const document of Object.values(storedDocuments)) {
+          document.citationFormat ??= CitationFormat.MLA
+          document.apaPaperType ??= ApaPaperType.Student
+          document.affiliation ??= ''
+          document.courseNumber ??= ''
+          document.courseName ??= ''
+          document.instructor ??= ''
+          document.runningHead ??= ''
+          document.includeRunningHead ??= true
+          document.includePageNumber ??= true
+        }
+        documents.value = storedDocuments
         activeDocumentId.value = storedState.activeDocumentId || null
       }
     } catch (error) {
@@ -67,12 +79,22 @@ export const useDocumentStore = defineStore('document', () => {
       id,
       fileTitle: "",
       fileIcon: "",
+      citationFormat: CitationFormat.MLA,
+      apaPaperType: ApaPaperType.Student,
       headerName: "",
       title: "",
       name: "",
       professor: "",
       course: "",
       dueDate: "",
+      institution: "",
+      courseNumber: "",
+      courseName: "",
+      instructor: "",
+      affiliation: "",
+      runningHead: "",
+      includeRunningHead: true,
+      includePageNumber: true,
       content: [],
       citations: []
     }

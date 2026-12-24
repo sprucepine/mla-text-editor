@@ -1,7 +1,8 @@
 import { jsPDF } from 'jspdf'
 import type { JSONContent } from '@tiptap/vue-3'
-import { buildMlaCitation } from '@/utils/mlaCitationGenerator'
+import { buildApaCitation, buildMlaCitation } from '@/utils/mlaCitationGenerator'
 import type { ContentBlock, DocumentItem } from '@/types/types'
+import { ApaPaperType, CitationFormat } from '@/types/types'
 
 function escapeHtml(value: string): string {
   return value
@@ -187,12 +188,24 @@ function isMeaningfulCitation(citation: string): boolean {
 
 export function buildMlaDocumentExportHtml(documentItem: DocumentItem): string {
   const title = documentItem.title.trim() || documentItem.fileTitle.trim() || 'Untitled Document'
-  const headingLines = [
-    documentItem.name,
-    documentItem.professor,
-    documentItem.course,
-    formatMlaDate(documentItem.dueDate),
-  ]
+  const isApa = documentItem.citationFormat === CitationFormat.APA
+  const headingLines = isApa
+    ? documentItem.apaPaperType === ApaPaperType.Student
+      ? [
+          documentItem.name,
+          documentItem.affiliation,
+          documentItem.courseNumber,
+          documentItem.courseName,
+          documentItem.instructor,
+          formatMlaDate(documentItem.dueDate),
+        ]
+      : [documentItem.name, documentItem.affiliation]
+    : [
+        documentItem.name,
+        documentItem.professor,
+        documentItem.course,
+        formatMlaDate(documentItem.dueDate),
+      ]
     .map((line) => line?.trim())
     .filter(Boolean)
 
@@ -201,7 +214,9 @@ export function buildMlaDocumentExportHtml(documentItem: DocumentItem): string {
     .filter(Boolean)
 
   const worksCitedEntries = documentItem.citations
-    .map((citation) => buildMlaCitation(citation))
+    .map((citation) =>
+      isApa ? buildApaCitation(citation) : buildMlaCitation(citation),
+    )
     .filter((citation): citation is string => isMeaningfulCitation(citation))
 
   const bodyHtml =
@@ -262,6 +277,11 @@ export function buildMlaDocumentExportHtml(documentItem: DocumentItem): string {
         margin-bottom: 0;
       }
 
+      .apa-heading {
+        text-align: center;
+        margin: 3in 0 0;
+      }
+
       .title {
         text-align: center;
         margin: 0;
@@ -315,7 +335,7 @@ export function buildMlaDocumentExportHtml(documentItem: DocumentItem): string {
         ${documentItem.headerName?.trim() ? `<p>${escapeHtml(documentItem.headerName.trim())}</p>` : ''}
       </section>
 
-      <section class="heading">
+      <section class="${isApa ? 'apa-heading' : 'heading'}">
         ${headingHtml}
       </section>
 
@@ -329,7 +349,7 @@ export function buildMlaDocumentExportHtml(documentItem: DocumentItem): string {
         worksCitedEntries.length > 0
           ? `
       <section class="works-cited">
-        <h2 class="works-cited-title">Works Cited</h2>
+        <h2 class="works-cited-title">${isApa ? 'References' : 'Works Cited'}</h2>
         ${worksCitedHtml}
       </section>`
           : ''
@@ -355,7 +375,119 @@ export function downloadMlaDocumentExport(documentItem: DocumentItem): void {
   URL.revokeObjectURL(url)
 }
 
+function exportApaDocumentAsPdf(documentItem: DocumentItem): void {
+  const pdf = new jsPDF({ unit: 'pt', format: 'letter' })
+  const pageWidth = pdf.internal.pageSize.getWidth()
+  const pageHeight = pdf.internal.pageSize.getHeight()
+  const marginLeft = 72
+  const marginRight = 72
+  const marginTop = 72
+  const marginBottom = 72
+  const contentWidth = pageWidth - marginLeft - marginRight
+  const lineHeight = 24
+  let cursorY = 216
+
+  pdf.setFont('times', 'normal')
+  pdf.setFontSize(12)
+
+  const title = documentItem.title.trim() || documentItem.fileTitle.trim() || 'Untitled Document'
+  const titleLines = pdf.splitTextToSize(title, contentWidth) as string[]
+  for (const line of titleLines) {
+    pdf.text(line, pageWidth / 2, cursorY, { align: 'center' })
+    cursorY += lineHeight
+  }
+
+  cursorY += lineHeight
+  const titlePageLines =
+    documentItem.apaPaperType === ApaPaperType.Student
+      ? [
+          documentItem.name,
+          documentItem.affiliation,
+          documentItem.courseNumber,
+          documentItem.courseName,
+          documentItem.instructor,
+          formatMlaDate(documentItem.dueDate),
+        ]
+      : [documentItem.name, documentItem.affiliation]
+
+  for (const line of titlePageLines.map((value) => value?.trim()).filter(Boolean) as string[]) {
+    pdf.text(line, pageWidth / 2, cursorY, { align: 'center' })
+    cursorY += lineHeight
+  }
+
+  pdf.addPage()
+  cursorY = marginTop
+
+  function addPageIfNeeded(nextBlockHeight: number): void {
+    if (cursorY + nextBlockHeight <= pageHeight - marginBottom) {
+      return
+    }
+    pdf.addPage()
+    cursorY = marginTop
+  }
+
+  function writeParagraph(text: string, options?: { firstLineIndent?: number; hangingIndent?: number }): void {
+    const firstLineIndent = options?.firstLineIndent ?? 0
+    const hangingIndent = options?.hangingIndent ?? 0
+    const wrappedLines = pdf.splitTextToSize(
+      text,
+      contentWidth - Math.max(firstLineIndent, hangingIndent),
+    ) as string[]
+    for (let index = 0; index < wrappedLines.length; index += 1) {
+      const indent = index === 0 ? firstLineIndent : hangingIndent
+      addPageIfNeeded(lineHeight)
+      pdf.text(wrappedLines[index] ?? '', marginLeft + indent, cursorY)
+      cursorY += lineHeight
+    }
+  }
+
+  for (const block of documentItem.content) {
+    const text = extractBlockText(block)
+    if (text) {
+      writeParagraph(text, { firstLineIndent: 36 })
+    }
+  }
+
+  const references = documentItem.citations
+    .slice()
+    .sort((left, right) => getCitationSortKey(left).localeCompare(getCitationSortKey(right)))
+    .map((citation) => buildApaCitation(citation))
+    .filter((citation) => isMeaningfulCitation(citation))
+
+  if (references.length > 0) {
+    pdf.addPage()
+    cursorY = marginTop
+    pdf.text('References', pageWidth / 2, cursorY, { align: 'center' })
+    cursorY += lineHeight
+    for (const reference of references) {
+      writeParagraph(reference, { hangingIndent: 36 })
+    }
+  }
+
+  if (documentItem.includePageNumber) {
+    for (let pageNumber = 1; pageNumber <= pdf.getNumberOfPages(); pageNumber += 1) {
+      pdf.setPage(pageNumber)
+      pdf.setFont('times', 'normal')
+      pdf.setFontSize(12)
+      if (
+        documentItem.includeRunningHead &&
+        documentItem.apaPaperType === ApaPaperType.Professional &&
+        documentItem.runningHead.trim()
+      ) {
+        pdf.text(documentItem.runningHead.trim(), marginLeft, 36)
+      }
+      pdf.text(String(pageNumber), pageWidth - marginRight, 36, { align: 'right' })
+    }
+  }
+
+  pdf.save(createExportFileName(documentItem, 'pdf'))
+}
+
 export function exportMlaDocumentAsPdf(documentItem: DocumentItem): void {
+  if (documentItem.citationFormat === CitationFormat.APA) {
+    exportApaDocumentAsPdf(documentItem)
+    return
+  }
   const pdf = new jsPDF({ unit: 'pt', format: 'letter' })
   const pageWidth = pdf.internal.pageSize.getWidth()
   const pageHeight = pdf.internal.pageSize.getHeight()
