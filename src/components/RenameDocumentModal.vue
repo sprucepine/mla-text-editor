@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import ModalView from '@/components/ModalView.vue'
 import { useDocumentStore } from '@/stores/documentStore'
 import Label from './Label.vue';
+import { CitationFormat, ApaPaperType } from '@/types/types'
 
 // Make sure to import your Icon component if not globally registered
 // import { Icon } from '@iconify/vue'
@@ -12,15 +13,19 @@ defineOptions({ name: 'RenameDocumentModal' })
 const props = defineProps<{
   initialTitle: string
   initialIcon: string
+  initialCitationFormat: CitationFormat
+  initialApaPaperType: ApaPaperType
 }>()
 
 const emit = defineEmits<{
-  save: [title: string, icon: string]
+  save: [title: string, icon: string, citationFormat: CitationFormat, apaPaperType: ApaPaperType]
   close: []
 }>()
 
 const draftTitle = ref(props.initialTitle || 'Untitled Document')
 const draftIcon = ref(props.initialIcon || 'lucide:file-text')
+const draftCitationFormat = ref(props.initialCitationFormat)
+const draftApaPaperType = ref(props.initialApaPaperType)
 
 const documentStore = useDocumentStore()
 const documentList = computed(() => Object.values(documentStore.documents))
@@ -71,7 +76,7 @@ function closeDialog() {
 }
 
 function saveDialog() {
-  emit('save', draftTitle.value.trim() || 'Untitled Document', draftIcon.value)
+  emit('save', draftTitle.value.trim() || 'Untitled Document', draftIcon.value, draftCitationFormat.value, draftApaPaperType.value)
   emit('close')
 }
 </script>
@@ -82,6 +87,28 @@ function saveDialog() {
     <p class="mt-2 text-sm text-base-content/70">
       This title appears in the document header and app shell.
     </p>
+            <p class="pb-4">
+              Choose the paper format. APA and MLA use different headings, title pages, in-text
+              citations, and reference formatting.
+            </p>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="floating-label">
+                <span class="label-text">Citation format</span>
+                <USelect
+                  v-model="draftCitationFormat"
+                  :items="Object.values(CitationFormat)"
+                  class="w-full"
+                />
+              </label>
+              <label v-if="draftCitationFormat === CitationFormat.APA" class="floating-label">
+                <span class="label-text">APA paper type</span>
+                <USelect
+                  v-model="draftApaPaperType"
+                  :items="Object.values(ApaPaperType)"
+                  class="w-full"
+                />
+              </label>
+            </div>
 
     <label class="floating-label mt-4">
       <span class="label-text">File title</span>

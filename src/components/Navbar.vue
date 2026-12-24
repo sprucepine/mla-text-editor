@@ -4,6 +4,7 @@ import { useDocumentStore } from '@/stores/documentStore'
 import RenameDocumentModal from '@/components/RenameDocumentModal.vue'
 import StatusLabel from '@/components/Label.vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
+import { CitationFormat, ApaPaperType } from '@/types/types'
 import { exportMlaDocumentAsPdf } from '@/utils/exportMlaDocument'
 
 defineOptions({ name: 'AppNavbar' })
@@ -20,11 +21,13 @@ function openRenameModal() {
   isRenameModalOpen.value = true
 }
 
-function saveTitle(title: string, icon: string) {
+function saveTitle(title: string, icon: string, citationFormat: CitationFormat, apaPaperType: ApaPaperType) {
   if (!documentStore.activeDocument) return
 
   documentStore.activeDocument.fileTitle = title
   documentStore.activeDocument.fileIcon = icon || 'mdi-file-document-outline' // Default icon if not set
+  documentStore.activeDocument.citationFormat = citationFormat // Default to MLA if not set
+  documentStore.activeDocument.apaPaperType = apaPaperType // Default to Standard if not set
   isRenameModalOpen.value = false
 }
 
@@ -88,6 +91,8 @@ function exportDocumentAsPdf() {
             </UButton>
             <template #body>
               <RenameDocumentModal
+                :initial-citation-format="documentStore.activeDocument?.citationFormat ?? CitationFormat.MLA"
+                :initial-apa-paper-type="documentStore.activeDocument?.apaPaperType ?? ApaPaperType.Student"
                 :initial-title="documentStore.activeDocument?.fileTitle || 'Untitled Document'"
                 :initial-icon="
                   documentStore.activeDocument?.fileIcon || 'mdi-file-document-outline'

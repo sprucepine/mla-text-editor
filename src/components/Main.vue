@@ -58,30 +58,7 @@ onMounted(() => {
           </h1>
         </div>
         <template v-if="documentStore.activeDocument">
-          <UCard title="Citation Format">
-            <p class="pb-4">
-              Choose the paper format. APA and MLA use different headings, title pages, in-text
-              citations, and reference formatting.
-            </p>
-            <div class="grid gap-4 md:grid-cols-2">
-              <label class="floating-label">
-                <span class="label-text">Citation format</span>
-                <USelect
-                  v-model="documentStore.activeDocument.citationFormat"
-                  :items="Object.values(CitationFormat)"
-                  class="w-full"
-                />
-              </label>
-              <label v-if="documentStore.activeDocument.citationFormat === CitationFormat.APA" class="floating-label">
-                <span class="label-text">APA paper type</span>
-                <USelect
-                  v-model="documentStore.activeDocument.apaPaperType"
-                  :items="Object.values(ApaPaperType)"
-                  class="w-full"
-                />
-              </label>
-            </div>
-          </UCard>
+
 
           <UCard
             v-if="documentStore.activeDocument.citationFormat === CitationFormat.APA"
