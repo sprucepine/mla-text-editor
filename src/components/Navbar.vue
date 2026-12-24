@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useDocumentStore } from '@/stores/documentStore'
 import RenameDocumentModal from '@/components/RenameDocumentModal.vue'
 import StatusLabel from '@/components/Label.vue'
@@ -11,9 +11,40 @@ defineOptions({ name: 'AppNavbar' })
 
 const documentStore = useDocumentStore()
 
-// Rename Modal state
+const announcementKey = 'apa-announcement-dismissed'
+const showAnnouncement = ref(false)
+let announcementTimer: number | undefined
+
+onMounted(() => {
+  try {
+    showAnnouncement.value = !localStorage.getItem(announcementKey)
+  } catch {
+    showAnnouncement.value = true
+  }
+
+  if (showAnnouncement.value) {
+    announcementTimer = window.setTimeout(dismissAnnouncement, 15_000)
+  }
+})
+
+onUnmounted(() => window.clearTimeout(announcementTimer))
+
+function dismissAnnouncement() {
+  if (!showAnnouncement.value) return
+  window.clearTimeout(announcementTimer)
+  showAnnouncement.value = false
+  try {
+    localStorage.setItem(announcementKey, 'true')
+  } catch {
+    // Dismiss for this visit when browser storage is unavailable.
+  }
+}
 
 const isRenameModalOpen = ref(false)
+
+watch(isRenameModalOpen, (open) => {
+  if (open) dismissAnnouncement()
+})
 
 function openRenameModal() {
   if (!documentStore.activeDocument) return
@@ -72,38 +103,51 @@ function exportDocumentAsPdf() {
         icon="lucide:panel-right-open"
       />
     </template>
-    <template #title>
-      <span>Double-Spaced Editor</span>
-      <UTooltip text="Edit Document Details" :content="{ side: 'bottom' }" arrow>
-        <span class="ml-4 inline-flex">
-          <UModal
-            v-model:open="isRenameModalOpen"
-            title="Edit Document Details"
-          >
-            <UButton variant="ghost" size="sm" color="neutral">
-              <iconify-icon
-                :icon="documentStore.activeDocument?.fileIcon || 'mdi-file-document-outline'"
-              />
-              <span class="ml-2">{{
-                documentStore.activeDocument?.fileTitle || 'Untitled Document'
-              }}</span>
-              <iconify-icon icon="mdi-pencil-outline" class="ml-1" />
-            </UButton>
-            <template #body>
-              <RenameDocumentModal
-                :initial-citation-format="documentStore.activeDocument?.citationFormat ?? CitationFormat.MLA"
-                :initial-apa-paper-type="documentStore.activeDocument?.apaPaperType ?? ApaPaperType.Student"
-                :initial-title="documentStore.activeDocument?.fileTitle || 'Untitled Document'"
-                :initial-icon="
-                  documentStore.activeDocument?.fileIcon || 'mdi-file-document-outline'
-                "
-                @save="saveTitle"
-                @close="closeRenameModal"
-              />
-            </template>
-          </UModal>
-        </span>
-      </UTooltip>
+    <template #left>
+      <a href="/" class="hidden text-xl font-bold text-highlighted md:block">Double-Spaced Editor</a>
+      <UPopover
+        :open="showAnnouncement"
+        :content="{ onOpenAutoFocus: (event: Event) => event.preventDefault() }"
+        arrow
+        @update:open="dismissAnnouncement"
+      >
+        <template #anchor>
+          <span class="ml-4 inline-flex">
+            <UModal
+              v-model:open="isRenameModalOpen"
+              title="Edit Document Details"
+            >
+              <UButton variant="ghost" size="sm" color="neutral" title="Edit Document Details">
+                <iconify-icon
+                  :icon="documentStore.activeDocument?.fileIcon || 'mdi-file-document-outline'"
+                />
+                <span class="ml-2">{{
+                  documentStore.activeDocument?.fileTitle || 'Untitled Document'
+                }}</span>
+                <iconify-icon icon="mdi-pencil-outline" class="ml-1" />
+              </UButton>
+              <template #body>
+                <RenameDocumentModal
+                  :initial-citation-format="documentStore.activeDocument?.citationFormat ?? CitationFormat.MLA"
+                  :initial-apa-paper-type="documentStore.activeDocument?.apaPaperType ?? ApaPaperType.Student"
+                  :initial-title="documentStore.activeDocument?.fileTitle || 'Untitled Document'"
+                  :initial-icon="
+                    documentStore.activeDocument?.fileIcon || 'mdi-file-document-outline'
+                  "
+                  @save="saveTitle"
+                  @close="closeRenameModal"
+                />
+              </template>
+            </UModal>
+          </span>
+        </template>
+        <template #content>
+          <div class="p-3 text-sm">
+            <p class="font-medium text-highlighted">APA is now available</p>
+            <p class="text-muted">Click the document title to switch to APA.</p>
+          </div>
+        </template>
+      </UPopover>
       <div v-if="documentStore.activeDocument" class="flex items-center">
         <div v-if="documentStore.saveState === 'saved'">
           <UTooltip :text="'All changes saved'" :content="{ side: 'bottom' }" arrow>
