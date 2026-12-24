@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 572">
+  <defs>
+    <filter id="shadow">
+      <feDropShadow dy="4" stdDeviation="5" flood-color="#1e293b" flood-opacity=".16"/>
+    </filter>
+  </defs>
+  <rect width="446" height="572" fill="#f8fafc"/>
+  <rect x="21.5" y="32" width="395.5" height="512.5" fill="white" filter="url(#shadow)"/>
+  <g fill="#eff6ff" stroke="#2563eb" stroke-width="4.5">
+    <rect x="316" y="50.75" width="64.5" height="31" rx="7.5"/>
+    <rect x="67" y="152.75" width="304.5" height="31" rx="7.5"/>
+  </g>
+  <g font-family="Times New Roman, Liberation Serif, serif" font-size="18.5" text-anchor="middle" fill="#1e293b">
+    <text x="364" y="73">1</text>
+    <text x="219" y="175" font-weight="bold">The Effect of Sleep on Memory</text>
+    <g fill="#94a3b8">
+      <text x="219" y="257">Author, Institution</text>
+      <text x="219" y="284">Course, Instructor</text>
+      <text x="219" y="311">December 23, 2026</text>
+    </g>
+  </g>
+</svg>
