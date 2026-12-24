@@ -4,7 +4,7 @@ import { CitationType, DocumentType, SaveState } from '@/types/types'
 import type { DocumentItem, Citation } from '@/types/types'
 import { get, set } from 'idb-keyval'
 
-const STORAGE_KEY = 'mla-document-store'
+const STORAGE_KEY = import.meta.env.MODE === 'preview' ? 'mla-document-store-preview' : 'mla-document-store'
 
 interface StoredDocumentState {
   documents: Record<string, DocumentItem>
