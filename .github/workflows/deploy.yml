@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - dev
   workflow_dispatch:
 
 permissions:
@@ -12,16 +13,31 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # Job 1: Build the project and upload the artifact
+  # Only main is allowed to deploy to the github-pages environment.
+  request-preview:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Request a combined deployment from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -34,6 +50,20 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Check out development version
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: preview
+          persist-credentials: false
+
+      - name: Build development preview
+        working-directory: preview
+        run: |
+          npm ci
+          npm run build-only -- --base=/mla-text-editor/dev/ --mode preview
+          mv dist ../dist/dev
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

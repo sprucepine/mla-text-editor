@@ -6,9 +6,8 @@ MLA Text Editor is a block-based text editor that makes it easier to maintain th
 
 ### How to view this project online
 
-This project can be seen online using the link: https://sprucepine.github.io/mla-text-editor/
-
-Whenever a change is made to the main branch, this site will update with new changes. 
+- [Stable editor](https://sprucepine.github.io/mla-text-editor/) follows `main`.
+- [Development preview](https://sprucepine.github.io/mla-text-editor/dev/) follows `dev` and saves drafts separately.
 
 ### How to run it locally
 
